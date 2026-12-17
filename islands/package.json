@@ -1,0 +1,24 @@
+{
+  "name": "islands",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:hero": "ENTRY=hero vite build",
+    "build:gradient": "ENTRY=gradient vite build",
+    "build:extras": "ENTRY=extras vite build"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@shadergradient/react": "^2.4.20",
+    "camera-controls": "^3.1.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "0.170.0",
+    "three-stdlib": "^2.36.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.4"
+  }
+}

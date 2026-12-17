@@ -11,7 +11,23 @@ function setTheme(light) {
   updateLogoIcons();
 }
 
-themeBtn?.addEventListener('click', () => setTheme(!isLight()));
+themeBtn?.addEventListener('click', () => {
+  const next = !isLight();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduce) return setTheme(next);
+
+  const r = themeBtn.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+  document.startViewTransition(() => setTheme(next)).ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 700, easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
+        pseudoElement: '::view-transition-new(root)' }
+    );
+  });
+});
 
 // -- Theme-aware logo images --
 function updateLogoIcons() {
@@ -69,7 +85,8 @@ function updateActiveNavScroll() {
   navLinks.forEach(link => {
     const href = link.getAttribute('href');
     if (!href.startsWith('#')) return;
-    if (href === '#' + currentSection) {
+    const navId = { about: 'home', experience: 'background' }[currentSection] || currentSection;
+    if (href === '#' + navId) {
       link.classList.add('active');
     } else {
       link.classList.remove('active');
@@ -606,123 +623,6 @@ function timeAgo(date) {
 
 loadLastCommit();
 
-// -- Skills constellation --
-const conCanvas = document.getElementById('constellation-canvas');
-const conCtx    = conCanvas ? conCanvas.getContext('2d') : null;
-
-const CON_NODES = [
-  { label: 'Python', r: 22 },
-  { label: 'SQL',    r: 18 },
-  { label: 'Java',   r: 17 },
-  { label: 'Excel',  r: 16 },
-  { label: 'R',      r: 15 },
-  { label: 'Gurobi', r: 18 },
-];
-
-const CON_EDGES = [
-  [0,1],[0,2],[0,5],[1,3],[1,5],[2,4],[3,4],[4,5],[2,5]
-];
-
-let conNodes  = [];
-let conAngle  = 0;
-let conRaf    = null;
-let conActive = false;
-
-function initConstellation() {
-  if (!conCanvas || !conCtx) return;
-
-  const W   = conCanvas.offsetWidth;
-  const H   = conCanvas.offsetHeight;
-  const dpr = window.devicePixelRatio || 1;
-
-  conCanvas.width  = W * dpr;
-  conCanvas.height = H * dpr;
-  conCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-  const cx    = W / 2;
-  const cy    = H / 2;
-  const baseR = Math.min(W * 0.42, H * 0.72);
-
-  conNodes = CON_NODES.map((n, i) => {
-    const angle = (i / CON_NODES.length) * Math.PI * 2 - Math.PI / 2;
-    return { ...n, baseAngle: angle, dist: baseR, cx, cy };
-  });
-}
-
-function getConPos(node, globalAngle) {
-  const a = node.baseAngle + globalAngle;
-  return {
-    x: node.cx + Math.cos(a) * node.dist,
-    y: node.cy + Math.sin(a) * node.dist * 0.55
-  };
-}
-
-function drawConstellation() {
-  if (!conCanvas || !conCtx) return;
-  const W = conCanvas.width / (window.devicePixelRatio || 1);
-  const H = conCanvas.height / (window.devicePixelRatio || 1);
-
-  conCtx.clearRect(0, 0, W, H);
-
-  const light = isLight();
-  const edgeColor   = light ? 'rgba(0,0,0,0.07)'  : 'rgba(255,255,255,0.07)';
-  const nodeColor   = light ? 'rgba(0,0,0,0.12)'  : 'rgba(255,255,255,0.12)';
-  const labelColor  = light ? 'rgba(0,0,0,0.35)'  : 'rgba(255,255,255,0.35)';
-
-  const positions = conNodes.map(n => getConPos(n, conAngle));
-
-  // Draw edges
-  conCtx.strokeStyle = edgeColor;
-  conCtx.lineWidth   = 0.75;
-  CON_EDGES.forEach(([a, b]) => {
-    const pa = positions[a];
-    const pb = positions[b];
-    conCtx.beginPath();
-    conCtx.moveTo(pa.x, pa.y);
-    conCtx.lineTo(pb.x, pb.y);
-    conCtx.stroke();
-  });
-
-  // Draw nodes + labels
-  conNodes.forEach((node, i) => {
-    const { x, y } = positions[i];
-
-    conCtx.beginPath();
-    conCtx.arc(x, y, 3, 0, Math.PI * 2);
-    conCtx.fillStyle = nodeColor;
-    conCtx.fill();
-
-    conCtx.font = `11px monospace`;
-    conCtx.fillStyle = labelColor;
-    conCtx.textAlign = 'center';
-    conCtx.fillText(node.label, x, y - 8);
-  });
-
-  conAngle += 0.0015;
-  conRaf = requestAnimationFrame(drawConstellation);
-}
-
-// Only animate when about section is visible
-const conObserver = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting && !conActive) {
-      conActive = true;
-      initConstellation();
-      drawConstellation();
-    } else if (!entry.isIntersecting && conActive) {
-      conActive = false;
-      cancelAnimationFrame(conRaf);
-    }
-  });
-}, { threshold: 0.1 });
-
-const aboutSection = document.getElementById('about');
-if (aboutSection) conObserver.observe(aboutSection);
-
-window.addEventListener('resize', () => {
-  if (conActive) initConstellation();
-});
-
 // Project filters
 (function () {
   const filters = document.getElementById('project-filters');
@@ -881,7 +781,7 @@ document.querySelectorAll('.nav-link').forEach(link => {
       const scrollY = window.scrollY;
       const startScroll = rect.top + scrollY - window.innerHeight * 0.6;
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const endScroll = Math.max(startScroll + 1, maxScroll);
+      const endScroll = Math.max(startScroll + 1, Math.min(maxScroll, startScroll + rect.height));
       const prog = Math.max(0, Math.min(1, (scrollY - startScroll) / (endScroll - startScroll)));
 
       tlList.style.setProperty('--tl', reduced ? 1 : prog.toFixed(4));
@@ -955,7 +855,7 @@ document.querySelectorAll('.nav-link').forEach(link => {
       }
       return;
     }
-    if (reduced) { location.href = u.href; return; }
+    if (reduced || 'onpagereveal' in window) { location.href = u.href; return; }
     document.body.classList.add('page-leaving');
     setTimeout(() => { location.href = u.href; }, 220);
   }
@@ -1061,18 +961,23 @@ document.querySelectorAll('.nav-link').forEach(link => {
     { slug: 'full-stack', label: 'Full-Stack', kw: 'web app frontend backend software' },
   ];
   const openProj = id => (window.openProject ? window.openProject(id) : navigate('/projects#' + id));
+  const SECTIONS = [
+    { id: 'home',       label: 'Home',       kw: 'top intro hero start' },
+    { id: 'about',      label: 'About',      kw: 'bio skills interests python sql' },
+    { id: 'background', label: 'Education',  kw: 'school university toronto degree background' },
+    { id: 'experience', label: 'Experience', kw: 'work jobs internships career resume' },
+    { id: 'projects',   label: 'Projects',   kw: 'portfolio work builds' },
+  ];
   const COMMANDS = [
-    // Pages
-    { type: 'Page', label: 'Home', kw: 'hero start', run: () => navigate('/') },
-    { type: 'Page', label: 'Background', kw: 'education experience resume', run: () => navigate('/background') },
-    { type: 'Page', label: 'Projects', kw: 'work portfolio', run: () => navigate('/projects') },
-    // Sections
-    { type: 'Section', label: 'About', kw: 'bio skills interests', run: () => navigate('/#about') },
-    { type: 'Section', label: 'Education', kw: 'university toronto degree', run: () => navigate('/background#background') },
-    { type: 'Section', label: 'Experience', kw: 'work jobs ttc uhn iit ottawa', run: () => navigate('/background#experience') },
-    // Projects are added automatically from the projects page (see loadProjects below)
-    // Focus-area filters
-    ...FILTERS.map(f => ({ type: 'Filter', label: 'Show ' + f.label + ' projects', kw: 'filter focus ' + f.label + ' ' + f.kw, run: () => navigate('/projects?filter=' + f.slug) })),
+    ...SECTIONS.map(s => ({
+      type: 'Section', label: s.label, kw: s.kw,
+      run: () => s.id === 'home'
+        ? window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+        : navigate('/#' + s.id),
+    })),
+
+    // the FILTERS.map line:
+    ...FILTERS.map(f => ({ type: 'Filter', label: 'Show ' + f.label + ' projects', kw: 'filter focus ' + f.label + ' ' + f.kw, run: () => { document.querySelector('#project-filters [data-filter="' + f.slug + '"]:not(.active)')?.click(); navigate('/#projects'); } })),
     // Actions
     { type: 'Action', label: 'Toggle light / dark theme', kw: 'mode appearance', run: () => document.getElementById('theme-toggle')?.click() },
     { type: 'Action', label: 'Copy email address', kw: 'contact mail', run: copyEmail },
@@ -1312,6 +1217,7 @@ document.querySelectorAll('.nav-link').forEach(link => {
     const src = card.querySelector('.pc-cover img');
     img.src = src.currentSrc || src.src;
     img.alt = src.alt;
+    loadExtras().then(() => window.Extras?.drawerCover(q('.drawer-cover'), img.src)).catch(() => {});
     q('.drawer-date').textContent = card.querySelector('.pc-date').textContent;
     q('.drawer-title').textContent = titleOf(card);
     q('.drawer-tags').innerHTML = card.querySelector('.project-tags').innerHTML;
@@ -1415,4 +1321,19 @@ document.querySelectorAll('.nav-link').forEach(link => {
   };
   window.addEventListener('hashchange', fromHash);
   if (byId(location.hash.slice(1))) setTimeout(fromHash, 350);
+})();
+
+// lazy-load the r3f extras (skyline, skills cloud, drawer card)
+window.loadExtras = () => (window.__extras ||= new Promise((res, rej) => {
+  const s = document.createElement('script');
+  s.src = '/scripts/extras.island.js'; s.onload = res; s.onerror = rej;
+  document.head.appendChild(s);
+}));
+(function () {
+  const hosts = document.querySelectorAll('#gh-skyline, #skills-3d');
+  if (!hosts.length) return;
+  const io = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting)) { io.disconnect(); loadExtras(); }
+  }, { rootMargin: '300px' });
+  hosts.forEach(h => io.observe(h));
 })();

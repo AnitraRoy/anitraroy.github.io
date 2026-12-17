@@ -7,8 +7,8 @@
     hero:    true,
     marquee: true,
     pinned:  true,
-    streaks: true,
-    mesh:    true,
+    streaks: false,
+    mesh:    false,
   };
 
   // Text and links used by the features above. Edit freely.
@@ -18,8 +18,7 @@
       ['LinkedIn', 'https://linkedin.com/in/AnitraRoy'],
     ],
     marquee: [
-      'Industrial Engineering', 'Data Science', 'AI / ML', 'Full-Stack',
-      'Optimization', 'Reinforcement Learning', 'Data Engineering',
+      'Industrial Engineering', 'Data Science', 'AI / ML', 'Full-Stack', 'Data Engineering', 'Optimization'
     ],
   };
 
@@ -49,6 +48,11 @@
   const page = clean === '/' ? 'home' : clean.split('/')[1];
   root.classList.add('page-' + page);
 
+  try {
+    if (sessionStorage.getItem('seen')) root.classList.add('seen');
+    sessionStorage.setItem('seen', '1');
+  } catch (e) {}
+
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const el = (tag, cls, html) => {
     const n = document.createElement(tag);
@@ -60,11 +64,33 @@
   document.addEventListener('DOMContentLoaded', () => {
     if (FX.hero && page === 'home')        initHero();
     if (FX.marquee && page === 'home')     initMarquee();
-    if (FX.pinned && page === 'background') initPinned();
-    if (page === 'projects')               initFilterGlider();
+    if (FX.pinned)                         initPinned();
+                                           initFilterGlider();
     if (FX.rails)                          initRails();
     if (FX.streaks)                        initStreaks();
     else if (FX.mesh)                      initMesh();
+    else {
+      const wash = el('div', 'bg-wash');
+      wash.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(wash);
+      let base = null, hover = null;   // filter / open project, and hovered card
+      const paint = () => {
+        const rgb = base || hover;
+
+        if (rgb) wash.style.backgroundColor = 'rgb(' + rgb.join(',') + ')';
+        wash.classList.toggle('on', !!rgb);
+      };
+      bindTintSources(rgb => { base = rgb; hover = null; paint(); });
+
+      /* preview a project's colour while the mouse is over its card
+      document.addEventListener('pointerover', e => {
+        if (e.pointerType !== 'mouse' || document.querySelector('.drawer-overlay.open')) return;
+        const card = e.target.closest('.project-card');
+        hover = card ? toRGB(card.style.getPropertyValue('--accent')) : null;
+        paint();
+      }, { passive: true });*/
+      document.documentElement.addEventListener('pointerleave', () => { hover = null; paint(); });
+    }
   });
 
   /* ---------------- Hero ---------------- */
@@ -72,11 +98,13 @@
     const hero = document.querySelector('.hero-section');
     if (!hero) return;
 
-    const cue = el('a', 'scroll-cue',
-      '<span>scroll</span><i aria-hidden="true"></i>');
-    cue.href = '#about';
-    cue.setAttribute('aria-label', 'Scroll to About');
-    hero.appendChild(cue);
+    const meta = el('div', 'hero-meta',
+      '<span>Toronto, ON</span><span class="hero-meta-sep"></span><time id="hero-clock"></time>');
+    hero.appendChild(meta);
+    const clock = meta.querySelector('#hero-clock');
+    const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit' });
+    const tick = () => { clock.textContent = fmt.format(new Date()); };
+    tick(); setInterval(tick, 15000);
 
     if (reduced) return;
     let ticking = false;
@@ -283,6 +311,9 @@
         }
         rail.classList.toggle('behind', behind);
       });
+
+      const focus = left.querySelector('.rail-filters');
+      if (focus) focus.style.display = document.getElementById('projects').getBoundingClientRect().top < vh * 0.5 ? '' : 'none';
 
       // active section
       let active = 0;

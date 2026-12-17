@@ -9,18 +9,20 @@
   html.fx-wide #about .about-text-only {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr; 
     column-gap: clamp(3rem, 6vw, 6rem);
     row-gap: 1.75rem;
     align-items: start;
   }
   html.fx-wide #about .about-text-only > p {
     grid-column: 1;
-    grid-row: 1 / span 2;
+    grid-row: 1;
     font-size: clamp(1.05rem, 1.5vw, 1.35rem);
     line-height: 1.75;
     max-width: none;
   }
-  html.fx-wide #about .about-text-only > .skills-block { grid-column: 2; margin: 0; }
+  html.fx-wide #about .about-text-only > .skills-block { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  html.fx-wide #about .about-text-only > .skills-block:last-of-type { grid-column: 1; grid-row: 2; margin-top: 1.5rem; }
 }
 
 @media (min-width: 760px) and (max-width: 1099px) {
@@ -247,36 +249,15 @@ html.fx-hero .hero-carousel {
   opacity: calc(1 - var(--hero-p) * 1.1);
 }
 
-.scroll-cue {
-  position: absolute;
-  left: 50%;
-  bottom: 1.6rem;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: var(--text-2xs);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+.hero-meta {
+  position: absolute; bottom: 1.4rem;
+  left: calc((100vw - min(100vw, var(--max-w))) / 2 + var(--pad-x));
+  display: flex; align-items: center; gap: 0.7rem;
+  font: 400 var(--text-2xs)/1 ui-monospace, monospace; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--subtle);
   opacity: calc(1 - var(--hero-p, 0) * 3);
-  transition: color 250ms ease;
 }
-.scroll-cue:hover { color: var(--fg); }
-.scroll-cue i {
-  display: block;
-  width: 1px;
-  height: 44px;
-  background: linear-gradient(var(--fg), transparent);
-  transform-origin: top;
-  animation: cueLine 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-}
-@keyframes cueLine {
-  0%   { transform: scaleY(0); opacity: 1; }
-  55%  { transform: scaleY(1); opacity: 1; }
-  100% { transform: scaleY(1); opacity: 0; }
-}
+.hero-meta-sep { width: 1.6rem; height: 1px; background: var(--border); }
 
 @media (max-width: 760px) {
   html.fx-hero .hero-layout { flex-direction: column; align-items: flex-start; gap: 2.2rem; }
@@ -602,3 +583,25 @@ html.fx-streaks .entry-list {
 
 /* slightly heavier, brighter labels inside it */
 .rail-link, .rail-filter, .rail-eyebrow { font-weight: 500; }
+
+/* ===== light theme: cool silver palette to match the gradient ===== */
+html.light {
+  --bg:     oklch(96% 0.005 255);
+  --muted:  oklch(48% 0.014 255);
+  --subtle: oklch(58% 0.012 255);
+  --border: oklch(84% 0.010 255);
+  --dot:    oklch(86% 0.010 255);
+}
+
+/* marquee: lighter frost, cooler hairlines and dots */
+html.light.fx-streaks .marquee-strip {
+  background: rgba(255, 255, 255, 0.38);
+  border-block-color: rgba(110, 124, 150, 0.22);
+}
+html.light .fx-marquee-dot { background: rgba(110, 124, 150, 0.35); }
+
+/* back-to-top: frosted white disc with a soft cool shadow */
+html.light .to-top {
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 4px 16px rgba(70, 85, 120, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+}

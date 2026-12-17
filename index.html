@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/styles/immersive.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=DM+Sans:wght@400;500;600&family=Brawler&display=swap" rel="stylesheet">
   <script>
     (function() {
       if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light');
@@ -20,6 +20,21 @@
 </head>
 
 <div class="cursor-dot"></div>
+
+<script>
+(function () {
+  var r = document.documentElement;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(pointer: coarse)').matches) return;
+  var t = document.createElement('canvas');
+  if (!(t.getContext('webgl2') || t.getContext('webgl'))) return;
+  r.classList.add('hero3d-pending');
+  setTimeout(function () { r.classList.remove('hero3d-pending'); }, 3000); // safety net: show the old deck if 3D is slow
+  var s = document.createElement('script'); s.src = '/scripts/hero.island.js';
+  document.head.appendChild(s);
+})();
+</script>
+
+<script src="/scripts/gradient.island.js" defer></script>
 
 <body>
   <canvas id="bg-mesh" aria-hidden="true"></canvas>
@@ -46,8 +61,8 @@
       <div class="nav-right-group">
         <ul class="nav-links">
           <li><a href="#home" class="nav-link active">home</a></li>
-          <li><a href="/background" class="nav-link">background</a></li>
-          <li><a href="/projects" class="nav-link">projects</a></li>
+          <li><a href="#background" class="nav-link">background</a></li>
+          <li><a href="#projects" class="nav-link">projects</a></li>
         </ul>
         <button id="theme-toggle" class="theme-btn" aria-label="Toggle theme"></button>
         <!-- mobile nav version -->
@@ -105,6 +120,7 @@
               <span class="skill-pill" style="--pill-color: 99,102,241;">R</span>
               <span class="skill-pill" style="--pill-color: 239,68,68;">Gurobi</span>
             </div>
+            <div id="skills-3d" class="skills-3d" aria-hidden="true"></div>
           </div>
           <div class="skills-block">
             <p class="skill-label">Interests</p>
@@ -113,9 +129,281 @@
         </div>
       </section>
 
+      <section id="background" class="page-enter" style="animation-delay:210ms">
+        <h2 class="section-label">Education</h2>
+        <div class="entry-list">
+          <div class="entry-row fade-in">
+            <div class="entry-logo">
+              <img class="theme-aware-logo" data-dark="/images/logos/uoft-dark.png" data-light="/images/logos/uoft.png" src="/images/logos/uoft-dark.png" alt="University of Toronto" />
+            </div>
+            <div class="entry-body">
+              <div class="entry-top">
+                <span class="entry-title">University of Toronto</span>
+                <span class="entry-date">Sep 2022 — Present</span>
+              </div>
+              <p class="entry-role">BASc., Industrial Engineering</p>
+              <p class="entry-detail">Minors: Artificial Intelligence &amp; Engineering Business</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPERIENCE -->
+      <section id="experience" class="page-enter" style="animation-delay:310ms">
+        <h2 class="section-label">Experience</h2>
+        <div class="entry-list">
+
+          <div class="entry-row fade-in">
+            <div class="entry-logo">
+              <img class="theme-aware-logo" data-dark="/images/logos/uoft-dark.png" data-light="/images/logos/uoft.png" src="/images/logos/uoft-dark.png" alt="University of Toronto" />
+            </div>
+            <div class="entry-body">
+              <div class="entry-top">
+                <span class="entry-title">University of Toronto</span>
+                <span class="entry-date">Sep 2026 — Present</span>
+              </div>
+              <div class="entry-meta">
+                <span class="entry-role">Undergraduate Researcher</span>
+                <span class="entry-location">Toronto, Canada</span>
+              </div>
+              <ul class="entry-bullets">
+                <li>Developing an active curriculum reinforcement learning framework to optimize autonomous agent decision-making under stochastic environmental uncertainty.</li>
+              </ul>
+              <p class="entry-note">Under the supervision of Prof. Justin Béland.</p>
+            </div>
+          </div>
+          
+          <div class="entry-row fade-in">
+            <div class="entry-logo">
+              <img class="theme-aware-logo" data-dark="/images/logos/ttc-dark.png" data-light="/images/logos/ttc.png" src="/images/logos/ttc-dark.png" alt="TTC" />
+            </div>
+            <div class="entry-body">
+              <div class="entry-top">
+                <span class="entry-title">Toronto Transit Commission (TTC)</span>
+                <span class="entry-date">May 2026 — Present</span>
+              </div>
+              <div class="entry-meta">
+                <span class="entry-role">Data Engineering Intern</span>
+                <span class="entry-location">Toronto, Canada</span>
+              </div>
+              <ul class="entry-bullets">
+                <li>Migrated legacy Python infrastructure to Azure Databricks, building PySpark ETL pipelines over Delta Lake gold-layer fleet datasets; cut runtime by 86%.</li>
+                <li>Engineered dimensional data models from raw sensor streams to track 14+ KPIs used for executive investment decisions.</li>
+                <li>Resolved 5+ critical KPI logic discrepancies using SQL root-cause analysis, identifying 2.5% in data errors and reducing cost misreporting by 4%.</li>
+              </ul>
+              <p class="entry-note">Working in the Vehicle Programs Department.</p>
+            </div>
+          </div>
+
+          <div class="entry-row fade-in">
+            <div class="entry-logo">
+              <img class="theme-aware-logo" data-dark="/images/logos/uhn-dark.png" data-light="/images/logos/uhn.png" src="/images/logos/uhn-dark.png" alt="UHN" />
+            </div>
+            <div class="entry-body">
+              <div class="entry-top">
+                <span class="entry-title">University Health Network (UHN)</span>
+                <span class="entry-date">May 2025 — Apr 2026</span>
+              </div>
+              <div class="entry-meta">
+                <span class="entry-role">Junior Data Engineer</span>
+                <span class="entry-location">Toronto, Canada (remote)</span>
+              </div>
+              <ul class="entry-bullets">
+                <li>Built automated Python ETL pipelines to ingest and clean monthly records, saving 40 hours of manual work per month.</li>
+                <li>Implemented automated data quality checks (schema validation, null-handling) to ensure clean inputs for downstream statistical analysis.</li>
+                <li>Consolidated 50K+ patient records across disparate CSV and Excel files into a unified Stata dataset formatted for downstream clinical research pipelines.</li>
+              </ul>
+              <p class="entry-note">Worked with the Kidney Health Education and Research Group (KHERG).</p>
+            </div>
+          </div>
+
+          <div class="entry-row fade-in">
+            <div class="entry-logo">
+              <img class="theme-aware-logo" data-dark="/images/logos/iit-dark.png" data-light="/images/logos/iit.png" src="/images/logos/iit-dark.png" alt="IIT Kharagpur" />
+            </div>
+            <div class="entry-body">
+              <div class="entry-top">
+                <span class="entry-title">Indian Institute of Technology, Kharagpur</span>
+                <span class="entry-date">May 2024 — Aug 2025</span>
+              </div>
+              <div class="entry-meta">
+                <span class="entry-role">Undergraduate Research Assistant</span>
+                <span class="entry-location">Kharagpur, India (remote)</span>
+              </div>
+              <ul class="entry-bullets">
+                <li>Developed MILP models in Gurobi to optimize electric bus depot utilization and fleet routing across 18 routes in New Delhi, reducing operational costs by 15% and improving efficiency by 70%.</li>
+                <li>Mapped real-world transit networks using OpenStreetMap and OSRM API to simulate and validate routing scenarios against operational constraints.</li>
+                <li>Prepared structured technical reports and delivered weekly progress updates to academic supervisors at IIT Kharagpur.</li>
+              </ul>
+              <p class="entry-note">Under the supervision of Prof. Mamata Jenamani and Dr. Biswajit Kar.</p>
+            </div>
+          </div>
+
+          <div class="entry-row fade-in">
+            <div class="entry-logo">
+              <img class="theme-aware-logo" data-dark="/images/logos/uo-dark.png" data-light="/images/logos/uo.png" src="/images/logos/uo-dark.png" alt="University of Ottawa" />
+            </div>
+            <div class="entry-body">
+              <div class="entry-top">
+                <span class="entry-title">Telfer School of Management, University of Ottawa</span>
+                <span class="entry-date">May 2023 — Aug 2023</span>
+              </div>
+              <div class="entry-meta">
+                <span class="entry-role">Undergraduate Research Assistant</span>
+                <span class="entry-location">Ottawa, Canada</span>
+              </div>
+              <ul class="entry-bullets">
+                <li>Conducted data-driven literature analysis of 40+ scholarly articles on supply chain management trends, synthesizing findings into a structured 7-page report highlighting cross-sector implications.</li>
+                <li>Processed Bloomberg datasets and developed Stata scripts to analyze ESG metrics and CEO managerial ability across 15+ large firms.</li>
+                <li>Supported ongoing research by compiling and cleaning structured datasets, maintaining version-controlled documentation for academic publication.</li>
+              </ul>
+              <p class="entry-note">Under the supervision of Prof. Shantanu Dutta.</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <section id="projects" class="page-enter" style="animation-delay:410ms">
+        <h2 class="section-label">Projects</h2>
+
+        <div class="project-filters" id="project-filters">
+          <button class="filter-btn active" data-filter="all">all</button>
+          <button class="filter-btn" data-filter="data-science" style="--pill-color: 16,185,129;">Data Science</button>
+          <button class="filter-btn" data-filter="ai-ml" style="--pill-color: 139,92,246;">AI/ML</button>
+          <button class="filter-btn" data-filter="full-stack" style="--pill-color: 59,130,246;">Full-Stack</button>
+        </div>
+
+        <div class="project-grid" id="project-grid">
+
+          <article class="project-card fade-in" id="truely" data-tags="ai-ml full-stack" data-link="https://devpost.com/software/truely-bclmiq" data-cta="View on Devpost"
+                   style="--cover-bg: #ffffff; --cover-fit: cover; --cover-pad: 0;">
+            <div class="pc-cover">
+              <img src="/projects/truely.png" alt="truely." loading="lazy" decoding="async" />
+            </div>
+            <div class="pc-body">
+              <p class="pc-date">Oct 2026</p>
+              <h3 class="pc-title">truely. — Personalized Real-Time Communication Coach</h3>
+              <p class="pc-summary">Real-time coaching tool that tracks head pose in the browser and combines speech analytics with LLM inference to build personalized communication profiles.</p>
+              <div class="project-tags">
+                <span class="skill-pill" data-tag="ai-ml" style="--pill-color: 139,92,246;">AI/ML</span>
+                <span class="skill-pill" data-tag="full-stack" style="--pill-color: 59,130,246;">Full-Stack</span>
+              </div>
+            </div>
+            <div class="pc-detail" hidden>
+              <ul class="entry-bullets">
+              <li>Built an on-device, real-time computer vision pipeline using MediaPipe Face Landmarker to extract facial landmarks and estimate head pose from webcam streams, processing frames locally in the browser.</li>
+              <li>Engineered a personalized behavioral detection system using exponential moving average (EMA) smoothing, adaptive per-user baselines, and z-score anomaly detection, with face-size and lighting quality gates to suppress false alerts.</li>
+              <li>Integrated Apify, Cartesia, and Moss APIs to power web reference analysis, real-time speech transcription, AI voice coaching, and personalized communication insights.</li>
+              </ul>
+            </div>
+            <button type="button" class="pc-open" aria-label="Open details for truely."></button>
+          </article>
+
+          <article class="project-card fade-in" id="tesa" data-short="TESA" data-tags="data-science full-stack" data-link="https://transitequityscenarioanalyzer.streamlit.app"
+                   style="--cover-bg: #ffffff; --cover-fit: cover; --cover-pad: 0;">
+            <div class="pc-cover">
+              <img src="/projects/tesa.png" alt="TESA" loading="lazy" decoding="async" />
+            </div>
+            <div class="pc-body">
+              <p class="pc-date">May 2026</p>
+              <h3 class="pc-title">Transit Equity Scenario Analyzer (TESA)</h3>
+              <p class="pc-summary">Geospatial decision-support tool that scores transit equity across 158 Toronto areas and tests subway extension scenarios.</p>
+              <div class="project-tags">
+                <span class="skill-pill" data-tag="data-science" style="--pill-color: 16,185,129;">Data Science</span>
+                <span class="skill-pill" data-tag="full-stack" style="--pill-color: 59,130,246;">Full-Stack</span>
+              </div>
+            </div>
+            <div class="pc-detail" hidden>
+              <ul class="entry-bullets">
+              <li>Built an end-to-end geospatial pipeline integrating GTFS transit feeds, census data, and geographic boundaries to compute accessibility scores across 158 areas in Toronto.</li>
+              <li>Developed Transit Access, Need, and Equity Gap scoring models using 12 socioeconomic indicators and feature-engineering methods to identify underserved communities.</li>
+              <li>Deployed an interactive decision-support tool using Streamlit and Folium to evaluate subway extension scenarios and measure equity impacts.</li>
+              </ul>
+            </div>
+            <button type="button" class="pc-open" aria-label="Open details for Transit Equity Scenario Analyzer (TESA)"></button>
+          </article>
+
+          <article class="project-card fade-in" id="swapr" data-tags="full-stack" data-link="https://github.com/m4ggie/swapr" data-cta="View on GitHub"
+                   style="--cover-bg: #ffffff; --cover-fit: cover; --cover-pad: 0;">
+            <div class="pc-cover">
+              <img src="/projects/swapr.png" alt="Swapr" loading="lazy" decoding="async" />
+            </div>
+            <div class="pc-body">
+              <p class="pc-date">Jan 2026 — Apr 2026</p>
+              <h3 class="pc-title">Swapr — Clothing Exchange Web App</h3>
+              <p class="pc-summary">Peer-to-peer clothing exchange with a Spring Boot REST backend, a SQL data model, and a Dockerized Appsmith frontend.</p>
+              <div class="project-tags">
+                <span class="skill-pill" data-tag="full-stack" style="--pill-color: 59,130,246;">Full-Stack</span>
+              </div>
+            </div>
+            <div class="pc-detail" hidden>
+              <ul class="entry-bullets">
+              <li>Built a scalable Spring Boot backend enabling peer-to-peer clothing exchanges, with RESTful APIs supporting item listings, image uploads, and transaction management.</li>
+              <li>Designed structured data models and schema for efficient user and inventory tracking across a normalized SQL database.</li>
+              <li>Deployed a Dockerized Appsmith frontend integrated with the backend API, enabling rapid UI iteration and seamless full-stack development.</li>
+              </ul>
+            </div>
+            <button type="button" class="pc-open" aria-label="Open details for Swapr: Clothing Exchange Web App"></button>
+          </article>
+
+          <article class="project-card fade-in" id="opticam" data-tags="data-science ai-ml" data-link="https://github.com/AnitraRoy/OptiCam" data-cta="View on GitHub"
+                   style="--cover-bg: #e9ecee; --cover-fit: cover; --cover-pad: 0;">
+            <div class="pc-cover">
+              <img src="/projects/opticam.png" alt="OptiCam" loading="lazy" decoding="async" />
+            </div>
+            <div class="pc-body">
+              <p class="pc-date">Sep 2025 — Dec 2025</p>
+              <h3 class="pc-title">OptiCam — Speed Camera &amp; Collision Analysis in Toronto</h3>
+              <p class="pc-summary">Clusters Toronto collision hotspots and optimizes speed camera placement, raising risk-weighted coverage from 27% to 68%.</p>
+              <div class="project-tags">
+                <span class="skill-pill" data-tag="data-science" style="--pill-color: 16,185,129;">Data Science</span>
+              </div>
+            </div>
+            <div class="pc-detail" hidden>
+              <ul class="entry-bullets">
+              <li>Engineered pipelines for 600k+ collision and roadway records using Python/Pandas and geospatial preprocessing to extract risk patterns.</li>
+              <li>Applied DBSCAN, K-means, and Negative Binomial Regression using scikit-learn/statsmodels to identify high-risk hotspots.</li>
+              <li>Optimized camera placement via a PuLP maximum-coverage model, increasing risk-weighted coverage from 27% to 68%.</li>
+              </ul>
+            </div>
+            <button type="button" class="pc-open" aria-label="Open details for OptiCam: Speed Camera & Collision Analysis in Toronto"></button>
+          </article>
+
+          <article class="project-card fade-in" id="eyedentify" data-tags="ai-ml" data-link="https://github.com/AnitraRoy/EyeDentify" data-cta="View on GitHub"
+                   style="--cover-bg: #1a1a1a; --cover-fit: cover; --cover-pad: 0;">
+            <div class="pc-cover">
+              <img src="/projects/eyedentify.jpg" alt="EyeDentify" loading="lazy" decoding="async" />
+            </div>
+            <div class="pc-body">
+              <p class="pc-date">Jun 2025 — Aug 2025</p>
+              <h3 class="pc-title">EyeDentify — Retinal Disease Classification Using Deep Learning</h3>
+              <p class="pc-summary">CNN and SVM models that classify retinal disease from 12,000+ OCT scans with 91% multi-class accuracy.</p>
+              <div class="project-tags">
+                <span class="skill-pill" data-tag="ai-ml" style="--pill-color: 139,92,246;">AI/ML</span>
+              </div>
+            </div>
+            <div class="pc-detail" hidden>
+              <ul class="entry-bullets">
+              <li>Developed SVM and CNN models (ResNet, VGG, AlexNet) on 12,000+ OCT scans using Python/PyTorch, achieving 91% multi-class accuracy.</li>
+              <li>Accelerated model training with CUDA-enabled GPUs and systematic hyperparameter tuning, reducing training time by 78% while improving convergence stability.</li>
+              <li>Evaluated model performance using accuracy, ROC-AUC, and confusion matrices, applying multi-class diagnostic validation to ensure scalable clinical classification.</li>
+              </ul>
+            </div>
+            <button type="button" class="pc-open" aria-label="Open details for EyeDentify: Retinal Disease Classification Using Deep Learning"></button>
+          </article>
+
+        </div>
+      </section>
+
     </main>
 
     <!-- FOOTER -->
+     <!--
+    <div class="gh-track">
+      <div id="gh-skyline" class="gh-stage" aria-hidden="true"></div>
+    </div>
+    -->
     <footer class="site-footer">
       <span class="footer-commit" id="footer-commit">
         <svg class="commit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/></svg>

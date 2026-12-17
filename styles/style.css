@@ -1,6 +1,7 @@
 /* -- Color tokens -- */
 :root {
-  --light-bg: oklch(94% 0.010 135);
+  --paper: oklch(96% 0.005 255);       /* #eff2f5 */
+  --light-bg: var(--paper);
   --dark-bg:  oklch(17% 0.010 250);
 
   --bg: var(--light-bg);
@@ -57,6 +58,7 @@ html.light {
   -moz-osx-font-smoothing: auto;
   --pill-bg-alpha: 0.1;
   --pill-border-alpha: 0.25;
+  --bg: var(--paper); 
 }
 
 body {
@@ -68,7 +70,7 @@ body {
   line-height: 1.75;
   min-height: 100dvh;
   transition: background-color 350ms ease, color 350ms ease;
-  overflow-x: hidden;
+  overflow-x: clip;
   cursor: none;
 }
 
@@ -420,6 +422,7 @@ main {
   align-self: flex-end;
 }
 
+/*
 .hero-carousel::after {
   content: '';
   position: absolute;
@@ -429,7 +432,7 @@ main {
   animation: ripple-ring 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   pointer-events: none;
 }
-
+ 
 .hero-carousel::before {
   content: '';
   position: absolute;
@@ -459,7 +462,10 @@ main {
     transform: scale(1.18);
     opacity: 0;
   }
-}
+}*/
+
+.hero-carousel::before,
+.hero-carousel::after { display: none; }
 
 
 /* -- ABOUT -- */
@@ -1773,3 +1779,64 @@ html:not(.light) .pc-cover img { filter: brightness(0.93); }
   .project-card.fade-in, .pc-cover img, .pc-cover::after, .drawer, .drawer-overlay { transition: none; }
   .drawer-scroll.swap, .pc-badge-dot { animation: none; }
 }
+
+/* theme wipe */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.cursor-dot { view-transition-name: cursor-dot; }
+::view-transition-group(cursor-dot) { animation-duration: 0s; }
+
+.hero-carousel #hero-3d { position: absolute; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.5s ease; }
+.hero-carousel.is-3d #hero-3d { opacity: 1; }
+.hero-carousel .carousel { transition: opacity 0.5s ease; }
+html.hero3d-pending .hero-carousel .carousel,
+.hero-carousel.is-3d .carousel { opacity: 0; pointer-events: none; }
+
+#sg-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+html.light body { background: transparent; }
+
+/* smooth cross-page transitions (Chrome, Edge, Safari 18.2+) */
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: 260ms; }
+
+/* after the first page of a visit, don't replay the entrance animations */
+html.seen .page-enter { animation: none; opacity: 1; }
+html.seen .streaks { transition: none; }
+
+
+/* revamped background */
+html { background: var(--bg); }
+html body { background: transparent; }
+#bg-mesh { display: none; }
+
+.bg-wash { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
+  transition: opacity .7s, background-color .7s;
+  -webkit-mask-image: radial-gradient(120% 100% at 15% 20%, #000, transparent 75%), radial-gradient(120% 100% at 85% 85%, #000, transparent 75%);
+  mask-image: radial-gradient(120% 100% at 15% 20%, #000, transparent 75%), radial-gradient(120% 100% at 85% 85%, #000, transparent 75%); }
+.bg-wash.on { opacity: .3; }
+html.light .bg-wash.on { opacity: .45; }
+html.light .site-nav { background-color: color-mix(in oklch, var(--bg) 30%, transparent); }
+
+/* r3f extras */
+.gh-skyline, .skills-3d { position: relative; }
+.gh-track { position: relative; height: 300vh; margin: 3rem calc(50% - 50vw) 0; }  /* full-bleed; 300vh = how long the flight lasts */
+.gh-stage { position: sticky; top: 0; height: 100svh;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+          mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); }
+.gh-hud { position: absolute; left: var(--pad-x); bottom: 10vh; pointer-events: none;
+  font: 500 var(--text-sm)/1 var(--font-text); color: var(--fg); }
+.gh-tip { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; white-space: nowrap;
+  padding: .35rem .6rem; border-radius: .5rem; font: 12px/1.2 ui-monospace, monospace; color: var(--fg);
+  background: color-mix(in oklch, var(--bg) 80%, transparent); border: 1px solid var(--border);
+  backdrop-filter: blur(6px); transition: opacity .15s; }
+.skills-3d { height: 240px; margin-top: 0.5rem; }
+.sk-label {
+  position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap;
+  font: 11px/1 ui-monospace, monospace; color: var(--muted); will-change: transform;
+}
+.drawer-3d { position: absolute; inset: 0; z-index: 1; }
+.drawer-cover.is-3d img { opacity: 0; }
+.skills-3d canvas { touch-action: pan-y; }   /* phones: vertical swipe still scrolls the page */
+.sk-hint { position: absolute; left: 0; bottom: 0; pointer-events: none; transition: opacity .4s;
+  font: 11px/1 ui-monospace, monospace; color: var(--subtle); }
+.skills-3d.touched .sk-hint { opacity: 0; }
